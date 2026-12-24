@@ -1,0 +1,991 @@
+Tamam, hemen yazıyorum! İşte **Zeynep & Enes** için toz pembe temalı birlikte izleme ve sohbet sitesi: 💕
+
+```html
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zeynep & Enes 💕</title>
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Dancing+Script:wght@700&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #fce4ec 0%, #f3d1d8 30%, #fce4ec 60%, #f8e1e8 100%);
+            min-height: 100vh;
+            color: #5a3a42;
+            overflow-x: hidden;
+        }
+
+        /* ARKA PLAN KALPLER */
+        .hearts-bg {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .heart-float {
+            position: absolute;
+            font-size: 20px;
+            opacity: 0.15;
+            animation: floatUp linear infinite;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0.15; }
+            50% { opacity: 0.25; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* LOBİ EKRANI */
+        .lobby {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .lobby.hidden { display: none; }
+
+        .logo-area {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .logo-area h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 3.5rem;
+            color: #b5667a;
+            text-shadow: 2px 2px 4px rgba(181,102,122,0.2);
+        }
+
+        .logo-area p {
+            font-size: 1rem;
+            color: #a07882;
+            margin-top: 8px;
+        }
+
+        .logo-area .big-heart {
+            font-size: 4rem;
+            animation: heartbeat 1.5s ease-in-out infinite;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+
+        .card {
+            background: rgba(255,255,255,0.75);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 40px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 8px 32px rgba(181,102,122,0.15);
+            border: 1px solid rgba(255,255,255,0.5);
+            text-align: center;
+        }
+
+        .card h2 {
+            color: #b5667a;
+            margin-bottom: 24px;
+            font-size: 1.3rem;
+        }
+
+        .btn {
+            padding: 14px 32px;
+            border: none;
+            border-radius: 16px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-bottom: 12px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #d4829a, #b5667a);
+            color: white;
+            box-shadow: 0 4px 15px rgba(181,102,122,0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(181,102,122,0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(212,130,154,0.15);
+            color: #b5667a;
+            border: 2px solid #d4829a;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(212,130,154,0.25);
+            transform: translateY(-2px);
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 20px 0;
+            color: #a07882;
+            font-size: 0.9rem;
+        }
+
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #d4a6b0;
+        }
+
+        .divider span { padding: 0 16px; }
+
+        .input-group {
+            margin-bottom: 16px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #e8c1cb;
+            border-radius: 14px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            background: rgba(255,255,255,0.8);
+            color: #5a3a42;
+            outline: none;
+            transition: border-color 0.3s;
+            text-align: center;
+            letter-spacing: 3px;
+            font-weight: 600;
+        }
+
+        .input-group input:focus {
+            border-color: #d4829a;
+        }
+
+        .input-group input::placeholder {
+            letter-spacing: 0;
+            font-weight: 400;
+            color: #c4a0aa;
+        }
+
+        .name-select {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .name-btn {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e8c1cb;
+            border-radius: 14px;
+            background: rgba(255,255,255,0.6);
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #a07882;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .name-btn.selected {
+            background: linear-gradient(135deg, #d4829a, #b5667a);
+            color: white;
+            border-color: #b5667a;
+        }
+
+        .room-code-display {
+            background: linear-gradient(135deg, #fce4ec, #f3d1d8);
+            border-radius: 16px;
+            padding: 20px;
+            margin: 16px 0;
+        }
+
+        .room-code-display .code {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #b5667a;
+            letter-spacing: 6px;
+        }
+
+        .room-code-display p {
+            font-size: 0.85rem;
+            color: #a07882;
+            margin-top: 8px;
+        }
+
+        .waiting {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 16px;
+            color: #a07882;
+            font-size: 0.9rem;
+        }
+
+        .waiting .dots span {
+            animation: blink 1.4s infinite;
+            font-size: 1.4rem;
+        }
+        .waiting .dots span:nth-child(2) { animation-delay: 0.2s; }
+        .waiting .dots span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes blink {
+            0%, 100% { opacity: 0.2; }
+            50% { opacity: 1; }
+        }
+
+        /* ANA EKRAN */
+        .main-screen {
+            display: none;
+            height: 100vh;
+            flex-direction: column;
+            position: relative;
+            z-index: 1;
+        }
+
+        .main-screen.active { display: flex; }
+
+        /* ÜST BAR */
+        .topbar {
+            background: rgba(255,255,255,0.8);
+            backdrop-filter: blur(10px);
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 10px rgba(181,102,122,0.1);
+            flex-shrink: 0;
+        }
+
+        .topbar h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.8rem;
+            color: #b5667a;
+        }
+
+        .topbar .status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            color: #a07882;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #7cb87c;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* İÇERİK */
+        .content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* VİDEO ALANI */
+        .video-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            min-width: 0;
+        }
+
+        .url-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .url-bar input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e8c1cb;
+            border-radius: 14px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.9rem;
+            background: rgba(255,255,255,0.8);
+            color: #5a3a42;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .url-bar input:focus { border-color: #d4829a; }
+
+        .url-bar button {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #d4829a, #b5667a);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .url-bar button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(181,102,122,0.3);
+        }
+
+        .video-container {
+            flex: 1;
+            background: #1a1a2e;
+            border-radius: 18px;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 300px;
+            box-shadow: 0 8px 32px rgba(181,102,122,0.15);
+        }
+
+        .video-container iframe {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0; left: 0;
+        }
+
+        .video-placeholder {
+            text-align: center;
+            color: #e8c1cb;
+        }
+
+        .video-placeholder .icon { font-size: 4rem; margin-bottom: 12px; }
+        .video-placeholder p { font-size: 1rem; opacity: 0.7; }
+
+        /* CHAT ALANI */
+        .chat-section {
+            width: 350px;
+            background: rgba(255,255,255,0.7);
+            backdrop-filter: blur(10px);
+            border-left: 1px solid rgba(212,130,154,0.2);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .chat-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid rgba(212,130,154,0.2);
+            text-align: center;
+        }
+
+        .chat-header h3 {
+            color: #b5667a;
+            font-size: 1rem;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .chat-messages::-webkit-scrollbar { width: 6px; }
+        .chat-messages::-webkit-scrollbar-track { background: transparent; }
+        .chat-messages::-webkit-scrollbar-thumb { background: #d4a6b0; border-radius: 3px; }
+
+        .message {
+            max-width: 80%;
+            padding: 10px 16px;
+            border-radius: 18px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            word-wrap: break-word;
+            animation: msgIn 0.3s ease;
+        }
+
+        @keyframes msgIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.sent {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #d4829a, #b5667a);
+            color: white;
+            border-bottom-right-radius: 6px;
+        }
+
+        .message.received {
+            align-self: flex-start;
+            background: rgba(255,255,255,0.9);
+            color: #5a3a42;
+            border: 1px solid #e8c1cb;
+            border-bottom-left-radius: 6px;
+        }
+
+        .message .msg-name {
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-bottom: 2px;
+            opacity: 0.8;
+        }
+
+        .message .msg-time {
+            font-size: 0.65rem;
+            opacity: 0.6;
+            margin-top: 4px;
+            text-align: right;
+        }
+
+        .system-msg {
+            text-align: center;
+            font-size: 0.8rem;
+            color: #a07882;
+            padding: 4px;
+            opacity: 0.8;
+        }
+
+        .chat-input-area {
+            padding: 16px;
+            border-top: 1px solid rgba(212,130,154,0.2);
+            display: flex;
+            gap: 8px;
+        }
+
+        .chat-input-area input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e8c1cb;
+            border-radius: 24px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.9rem;
+            background: rgba(255,255,255,0.9);
+            color: #5a3a42;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .chat-input-area input:focus { border-color: #d4829a; }
+
+        .chat-input-area button {
+            width: 44px;
+            height: 44px;
+            border: none;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #d4829a, #b5667a);
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .chat-input-area button:hover {
+            transform: scale(1.1);
+        }
+
+        /* MOBİL */
+        .chat-toggle { display: none; }
+
+        @media (max-width: 768px) {
+            .logo-area h1 { font-size: 2.5rem; }
+            .card { padding: 28px; }
+
+            .content { flex-direction: column; }
+
+            .video-section {
+                padding: 12px;
+                flex: none;
+            }
+
+            .video-container { min-height: 220px; }
+
+            .chat-section {
+                width: 100%;
+                flex: 1;
+                border-left: none;
+                border-top: 1px solid rgba(212,130,154,0.2);
+            }
+
+            .topbar h1 { font-size: 1.4rem; }
+        }
+
+        /* Toast bildirim */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #b5667a;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 14px;
+            font-size: 0.9rem;
+            z-index: 999;
+            transition: transform 0.4s ease;
+            box-shadow: 0 4px 15px rgba(181,102,122,0.3);
+        }
+
+        .toast.show { transform: translateX(-50%) translateY(0); }
+    </style>
+</head>
+<body>
+
+    <!-- ARKA PLAN KALPLER -->
+    <div class="hearts-bg" id="heartsBg"></div>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast"></div>
+
+    <!-- LOBİ -->
+    <div class="lobby" id="lobby">
+        <div class="logo-area">
+            <span class="big-heart">💕</span>
+            <h1>Zeynep & Enes</h1>
+            <p>Birlikte İzle, Birlikte Gül ✨</p>
+        </div>
+
+        <div class="card">
+            <h2>Hoş Geldiniz 🌸</h2>
+
+            <div class="name-select">
+                <button class="name-btn" id="btnZeynep" onclick="selectName('Zeynep')">🌸 Zeynep</button>
+                <button class="name-btn" id="btnEnes" onclick="selectName('Enes')">💙 Enes</button>
+            </div>
+
+            <button class="btn btn-primary" onclick="createRoom()">🎬 Oda Oluştur</button>
+
+            <div class="divider"><span>veya</span></div>
+
+            <div class="input-group">
+                <input type="text" id="roomCodeInput" placeholder="Oda kodunu girin" maxlength="6">
+            </div>
+            <button class="btn btn-secondary" onclick="joinRoom()">🚪 Odaya Katıl</button>
+        </div>
+
+        <!-- Oda kodu gösterimi -->
+        <div class="card" id="roomCreatedCard" style="display:none; margin-top: 20px;">
+            <h2>Odanız Hazır! 🎉</h2>
+            <div class="room-code-display">
+                <div class="code" id="displayRoomCode">---</div>
+                <p>Bu kodu sevgiline gönder 💕</p>
+            </div>
+            <div class="waiting">
+                <span>Bağlantı bekleniyor</span>
+                <span class="dots"><span>.</span><span>.</span><span>.</span></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ANA EKRAN -->
+    <div class="main-screen" id="mainScreen">
+        <div class="topbar">
+            <h1>💕 Zeynep & Enes</h1>
+            <div class="status">
+                <div class="status-dot"></div>
+                <span id="partnerStatus">Bağlı</span>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="video-section">
+                <div class="url-bar">
+                    <input type="text" id="videoUrlInput" placeholder="YouTube linkini yapıştırın...">
+                    <button onclick="loadVideo()">▶ Yükle</button>
+                </div>
+                <div class="video-container" id="videoContainer">
+                    <div class="video-placeholder" id="videoPlaceholder">
+                        <div class="icon">🎬</div>
+                        <p>YouTube linkini yapıştırıp birlikte izleyin!</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-section">
+                <div class="chat-header">
+                    <h3>💬 Sohbet</h3>
+                </div>
+                <div class="chat-messages" id="chatMessages">
+                    <div class="system-msg">Sohbete hoş geldiniz! 💕</div>
+                </div>
+                <div class="chat-input-area">
+                    <input type="text" id="chatInput" placeholder="Mesaj yaz..." onkeydown="if(event.key==='Enter')sendMessage()">
+                    <button onclick="sendMessage()">💌</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== DEĞİŞKENLER ====================
+        let myName = '';
+        let myPeer = null;
+        let conn = null;
+        let isHost = false;
+        let currentRoomCode = '';
+        let youtubePlayer = null;
+        let isSyncing = false;
+
+        // ==================== ARKA PLAN KALPLER ====================
+        function createHearts() {
+            const bg = document.getElementById('heartsBg');
+            const hearts = ['💕', '💗', '💖', '🌸', '✨', '💝', '🩷'];
+            for (let i = 0; i < 20; i++) {
+                const h = document.createElement('div');
+                h.className = 'heart-float';
+                h.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+                h.style.left = Math.random() * 100 + '%';
+                h.style.fontSize = (14 + Math.random() * 20) + 'px';
+                h.style.animationDuration = (8 + Math.random() * 12) + 's';
+                h.style.animationDelay = (Math.random() * 10) + 's';
+                bg.appendChild(h);
+            }
+        }
+        createHearts();
+
+        // ==================== TOAST ====================
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
+
+        // ==================== İSİM SEÇİMİ ====================
+        function selectName(name) {
+            myName = name;
+            document.getElementById('btnZeynep').classList.toggle('selected', name === 'Zeynep');
+            document.getElementById('btnEnes').classList.toggle('selected', name === 'Enes');
+        }
+
+        // ==================== ODA OLUŞTURMA ====================
+        function generateCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let code = '';
+            for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+            return code;
+        }
+
+        function createRoom() {
+            if (!myName) { showToast('Önce ismini seç! 🌸'); return; }
+
+            isHost = true;
+            currentRoomCode = generateCode();
+
+            myPeer = new Peer('ze-' + currentRoomCode, {
+                debug: 0
+            });
+
+            myPeer.on('open', (id) => {
+                document.getElementById('displayRoomCode').textContent = currentRoomCode;
+                document.getElementById('roomCreatedCard').style.display = 'block';
+                showToast('Oda oluşturuldu! Kodu sevgiline gönder 💕');
+            });
+
+            myPeer.on('connection', (connection) => {
+                conn = connection;
+                setupConnection();
+            });
+
+            myPeer.on('error', (err) => {
+                console.error(err);
+                showToast('Bağlantı hatası! Tekrar dene.');
+            });
+        }
+
+        // ==================== ODAYA KATILMA ====================
+        function joinRoom() {
+            if (!myName) { showToast('Önce ismini seç! 🌸'); return; }
+
+            const code = document.getElementById('roomCodeInput').value.trim().toUpperCase();
+            if (code.length < 4) { showToast('Geçerli bir oda kodu gir!'); return; }
+
+            isHost = false;
+            currentRoomCode = code;
+
+            myPeer = new Peer({
+                debug: 0
+            });
+
+            myPeer.on('open', () => {
+                conn = myPeer.connect('ze-' + code, { reliable: true });
+                setupConnection();
+            });
+
+            myPeer.on('error', (err) => {
+                console.error(err);
+                showToast('Oda bulunamadı! Kodu kontrol et.');
+            });
+        }
+
+        // ==================== BAĞLANTI KURULUMU ====================
+        function setupConnection() {
+            conn.on('open', () => {
+                showToast('Bağlantı kuruldu! 🎉');
+                conn.send({ type: 'name', name: myName });
+                enterMainScreen();
+            });
+
+            conn.on('data', (data) => {
+                handleData(data);
+            });
+
+            conn.on('close', () => {
+                addSystemMessage('Bağlantı kesildi 😢');
+                document.getElementById('partnerStatus').textContent = 'Bağlantı kesildi';
+                document.querySelector('.status-dot').style.background = '#e74c3c';
+            });
+        }
+
+        // ==================== VERİ İŞLEME ====================
+        function handleData(data) {
+            switch(data.type) {
+                case 'name':
+                    addSystemMessage(data.name + ' odaya katıldı! 💕');
+                    document.getElementById('partnerStatus').textContent = data.name + ' bağlı';
+                    break;
+
+                case 'chat':
+                    addMessage(data.name, data.text, false, data.time);
+                    break;
+
+                case 'video':
+                    loadVideoFromData(data.videoId);
+                    addSystemMessage(data.name + ' yeni bir video yükledi 🎬');
+                    break;
+
+                case 'play':
+                    if (youtubePlayer && !isSyncing) {
+                        isSyncing = true;
+                        youtubePlayer.playVideo();
+                        setTimeout(() => isSyncing = false, 500);
+                    }
+                    break;
+
+                case 'pause':
+                    if (youtubePlayer && !isSyncing) {
+                        isSyncing = true;
+                        youtubePlayer.pauseVideo();
+                        setTimeout(() => isSyncing = false, 500);
+                    }
+                    break;
+
+                case 'seek':
+                    if (youtubePlayer && !isSyncing) {
+                        isSyncing = true;
+                        youtubePlayer.seekTo(data.time, true);
+                        setTimeout(() => isSyncing = false, 500);
+                    }
+                    break;
+            }
+        }
+
+        // ==================== ANA EKRANA GEÇİŞ ====================
+        function enterMainScreen() {
+            document.getElementById('lobby').classList.add('hidden');
+            document.getElementById('mainScreen').classList.add('active');
+            addSystemMessage('Hoş geldin ' + myName + '! 💕');
+
+            // YouTube API yükle
+            if (!window.YT) {
+                const tag = document.createElement('script');
+                tag.src = 'https://www.youtube.com/iframe_api';
+                document.head.appendChild(tag);
+            }
+        }
+
+        // ==================== VİDEO YÜKLEME ====================
+        function extractVideoId(url) {
+            const patterns = [
+                /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/,
+                /^([a-zA-Z0-9_-]{11})$/
+            ];
+            for (const p of patterns) {
+                const m = url.match(p);
+                if (m) return m[1];
+            }
+            return null;
+        }
+
+        function loadVideo() {
+            const url = document.getElementById('videoUrlInput').value.trim();
+            const videoId = extractVideoId(url);
+
+            if (!videoId) {
+                showToast('Geçerli bir YouTube linki gir! 🔗');
+                return;
+            }
+
+            loadVideoFromData(videoId);
+
+            if (conn && conn.open) {
+                conn.send({ type: 'video', videoId: videoId, name: myName });
+            }
+        }
+
+        function loadVideoFromData(videoId) {
+            const container = document.getElementById('videoContainer');
+            document.getElementById('videoPlaceholder').style.display = 'none';
+
+            if (youtubePlayer) {
+                youtubePlayer.loadVideoById(videoId);
+            } else {
+                container.innerHTML = '<div id="ytPlayer"></div>';
+                youtubePlayer = new YT.Player('ytPlayer', {
+                    height: '100%',
+                    width: '100%',
+                    videoId: videoId,
+                    playerVars: {
+                        autoplay: 0,
+                        modestbranding: 1,
+                        rel: 0
+                    },
+                    events: {
+                        onStateChange: onPlayerStateChange
+                    }
+                });
+            }
+        }
+
+        // ==================== VİDEO SENKRONİZASYON ====================
+        let lastState = -1;
+        let seekInterval = null;
+
+        function onPlayerStateChange(event) {
+            if (isSyncing) return;
+
+            if (event.data === YT.PlayerState.PLAYING && lastState !== YT.PlayerState.PLAYING) {
+                if (conn && conn.open) {
+                    conn.send({ type: 'play' });
+                }
+                // Seek senkronizasyonu
+                clearInterval(seekInterval);
+                seekInterval = setInterval(() => {
+                    if (youtubePlayer && !isSyncing && conn && conn.open) {
+                        const t = youtubePlayer.getCurrentTime();
+                        conn.send({ type: 'seek', time: t });
+                    }
+                }, 3000);
+            }
+
+            if (event.data === YT.PlayerState.PAUSED && lastState !== YT.PlayerState.PAUSED) {
+                if (conn && conn.open) {
+                    conn.send({ type: 'pause' });
+                    conn.send({ type: 'seek', time: youtubePlayer.getCurrentTime() });
+                }
+                clearInterval(seekInterval);
+            }
+
+            lastState = event.data;
+        }
+
+        // ==================== CHAT ====================
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const time = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+
+            addMessage(myName, text, true, time);
+
+            if (conn && conn.open) {
+                conn.send({ type: 'chat', name: myName, text: text, time: time });
+            }
+
+            input.value = '';
+            input.focus();
+        }
+
+        function addMessage(name, text, isSent, time) {
+            const container = document.getElementById('chatMessages');
+            const div = document.createElement('div');
+            div.className = 'message ' + (isSent ? 'sent' : 'received');
+
+            div.innerHTML = `
+                ${!isSent ? '<div class="msg-name">' + name + '</div>' : ''}
+                <div>${escapeHtml(text)}</div>
+                <div class="msg-time">${time || ''}</div>
+            `;
+
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function addSystemMessage(text) {
+            const container = document.getElementById('chatMessages');
+            const div = document.createElement('div');
+            div.className = 'system-msg';
+            div.textContent = text;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function escapeHtml(text) {
+            const d = document.createElement('div');
+            d.textContent = text;
+            return d.innerHTML;
+        }
+
+        // Enter tuşu ile video yükle
+        document.getElementById('videoUrlInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') loadVideo();
+        });
+    </script>
+</body>
+</html>
+```
+
+---
+
+## 📌 GitHub'a Yükleme Adımları
+
+1. **github.com**'a git → **New Repository**
+2. Repo adını `kullaniciadi.github.io` yap (örn: `zeynepenes.github.io`)
+3. **Public** seç, **Create repository**'ye tıkla
+4. **Add file → Create new file** → adını `index.html` yap
+5. Yukarıdaki kodu yapıştır → **Commit changes**
+6. **Settings → Pages → Source: main branch → Save**
+
+✅ Siteniz birkaç dakika sonra **`https://zeynepenes.github.io`** adresinde yayında!
+
+---
+
+## 🎬 Nasıl Kullanılır?
+
+1. **Zeynep** veya **Enes** odayı açar → 6 harfli kod çıkar
+2. Kodu diğerine gönderir
+3. Diğer kişi kodu girip odaya katılır
+4. YouTube linkini yapıştırıp birlikte izlerken chatten sohbet edersiniz 💬💕
